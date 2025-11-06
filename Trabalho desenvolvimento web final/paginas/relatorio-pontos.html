@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Relatório - Pontos</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">Sistema de Ponto</div>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <nav>
+        <ul>
+          <li><a href="../index.html">Início</a></li>
+          <li><a href="./cadastro-funcionario.html">Cadastro Funcionário</a></li>
+          <li><a href="./cadastro_setor.html">Cadastro Setor</a></li>
+          <li><a href="./registro-ponto.html">Registro de Ponto</a></li>
+          <li><a href="./relatorio-funcionarios.html">Relatórios Funcionários</a></li>
+          <li><a href="./relatorio_setor.html">Relatórios Setor</a></li>
+          <li><a href="./relatorio-pontos.html" class="active">Relatórios Pontos</a></li>
+          <li><a href="./admin.html">Admin</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Batidas de Ponto</h2>
+      <div id="report"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - Sistema de Ponto Funcionario</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script>
+    function render() {
+      const root = document.getElementById('report');
+      const punches = JSON.parse(localStorage.getItem('punches') || '[]');
+      const emps = JSON.parse(localStorage.getItem('employees') || '[]')
+        .reduce((acc, e) => { acc[e.id] = e; return acc; }, {});
+      
+      if (punches.length === 0) {
+        root.innerHTML = '<p style="color:#666">Nenhuma batida de ponto.</p>';
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Funcionário</th>
+              <th>Tipo</th>
+              <th>Data/Hora</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      punches.slice().reverse().forEach(p => {
+        const name = emps[p.empId] ? emps[p.empId].name : '(não encontrado)';
+        html += `
+          <tr>
+            <td>${escapeHtml(name)}</td>
+            <td>${escapeHtml(p.type)}</td>
+            <td>${escapeHtml(p.time)}</td>
+            <td><button onclick="excluirPonto(${p.id})">Excluir</button></td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      root.innerHTML = html;
+    }
+
+    function excluirPonto(id) {
+      if (!confirm('Excluir batida?')) return;
+      let arr = JSON.parse(localStorage.getItem('punches') || '[]');
+      arr = arr.filter(p => p.id !== id);
+      localStorage.setItem('punches', JSON.stringify(arr));
+      render();
+    }
+
+    function escapeHtml(s) {
+      if (!s) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>

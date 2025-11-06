@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registro de Ponto</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">Sistema de Ponto</div>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <nav>
+        <ul>
+          <li><a href="../index.html">Início</a></li>
+          <li><a href="./cadastro-funcionario.html">Cadastro Funcionário</a></li>
+          <li><a href="./cadastro_setor.html">Cadastro Setor</a></li>
+          <li><a href="./registro-ponto.html">Registro de Ponto</a></li>
+          <li><a href="./relatorio-funcionarios.html">Relatórios Funcionários</a></li>
+          <li><a href="./relatorio_setor.html">Relatórios setor</a></li>
+          <li><a href="./relatorio-pontos.html">Relatórios Pontos</a></li>
+          <li><a href="./admin.html">Admin</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section class="card">
+      <h2>Registro de Ponto</h2>
+      <form id="form-punch">
+        <label for="emp">Funcionário *</label><br>
+        <select id="emp" required></select><br><br>
+        <label for="type">Tipo</label><br>
+        <select id="type">
+          <option value="entrada">Entrada</option>
+          <option value="saida">Saída</option>
+        </select><br><br>
+        <label for="time">Data e hora</label><br>
+        <input id="time" type="datetime-local"><br><br>
+        <button type="submit">Registrar</button>
+        <button type="button" id="now">Registrar Agora</button>
+      </form>
+      <div id="message" style="margin-top:10px;color:#555;"></div>
+    </section>
+  </main>
+  <footer>
+    <p>&copy; 2025 - Sistema de Ponto Funcionario</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var empSelect = document.getElementById('emp');
+      var employees = JSON.parse(localStorage.getItem('employees') || '[]');
+      empSelect.innerHTML = '<option value="">-- selecione --</option>';
+      employees.forEach(function (e) {
+        var o = document.createElement('option'); o.value = e.id; o.textContent = e.name; empSelect.appendChild(o);
+      });
+
+      var form = document.getElementById('form-punch');
+      var msg = document.getElementById('message');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var emp = empSelect.value;
+        if (!emp) { msg.textContent = 'Selecione funcionário'; empSelect.focus(); return; }
+        var time = document.getElementById('time').value || new Date().toISOString();
+        var p = { id: Date.now(), empId: emp, type: document.getElementById('type').value, time: time };
+        var arr = JSON.parse(localStorage.getItem('punches') || '[]');
+        arr.push(p);
+        localStorage.setItem('punches', JSON.stringify(arr));
+        form.reset();
+        msg.textContent = 'Ponto registrado';
+      });
+
+      document.getElementById('now').addEventListener('click', function () { document.getElementById('time').value = new Date().toISOString().slice(0, 16); });
+    });
+  </script>
+</body>
+
+</html>
